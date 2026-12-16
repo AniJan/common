@@ -1,0 +1,5 @@
+com.devicemon.common.CommonAutoConfiguration
+com.devicemon.common.security.CommonSecurityAutoConfiguration
+com.devicemon.common.access.DeviceAccessAutoConfiguration
+com.devicemon.common.tracing.CommonTracingAutoConfiguration
+com.devicemon.common.openapi.OpenApiAutoConfiguration

@@ -1,0 +1,34 @@
+name: ci
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+          server-id: github                 # matches <repository><id> in pom.xml
+          server-username: GITHUB_ACTOR
+          server-password: GITHUB_TOKEN
+      - run: mvn -B -Pgithub-packages -Dgithub.owner=${{ github.repository_owner }} verify
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      # Releases are immutable: tag v1.2.0 => publish com.devicemon:common:1.2.0
+      - if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          mvn -B versions:set -DnewVersion=${GITHUB_REF_NAME#v} -DgenerateBackupPoms=false
+          mvn -B -Pgithub-packages -Dgithub.owner=${{ github.repository_owner }} deploy -DskipTests
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
